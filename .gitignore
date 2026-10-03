@@ -1,0 +1,7 @@
+node_modules/
+.next/
+.env
+.env.local
+*.log
+coverage/
+/services/cad-ingest/cad-ingest
