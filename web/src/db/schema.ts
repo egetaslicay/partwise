@@ -55,3 +55,62 @@ export const bomLines = pgTable(
     check("bom_lines_no_self", sql`${t.parentId} <> ${t.childId}`),
   ],
 );
+
+export const changeStatus = pgEnum("change_status", ["draft", "submitted", "approved", "rejected", "applied"]);
+export const changeField = pgEnum("change_field", ["mass_kg", "unit_cost", "quantity"]);
+
+// Engineering change request: a proposed set of edits that gets reviewed,
+// impact-checked against every affected top-level assembly, then applied.
+export const changeRequests = pgTable("change_requests", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  number: text("number")
+    .notNull()
+    .unique()
+    .default(sql`'ECR-' || lpad(nextval('change_request_seq')::text, 4, '0')`),
+  programId: uuid("program_id").notNull().references(() => programs.id, { onDelete: "cascade" }),
+  title: text("title").notNull(),
+  reason: text("reason"),
+  status: changeStatus("status").notNull().default("draft"),
+  requestedBy: text("requested_by").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  decidedAt: timestamp("decided_at", { withTimezone: true }),
+});
+
+// A single edit inside a change request. Mass/cost edits target a part,
+// quantity edits target a BOM line.
+export const changeItems = pgTable(
+  "change_items",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    changeRequestId: uuid("change_request_id").notNull().references(() => changeRequests.id, { onDelete: "cascade" }),
+    field: changeField("field").notNull(),
+    partId: uuid("part_id").references(() => parts.id, { onDelete: "cascade" }),
+    bomLineId: uuid("bom_line_id").references(() => bomLines.id, { onDelete: "cascade" }),
+    oldValue: numeric("old_value", { precision: 12, scale: 4 }).notNull(),
+    newValue: numeric("new_value", { precision: 12, scale: 4 }).notNull(),
+  },
+  (t) => [
+    index("change_items_cr_idx").on(t.changeRequestId),
+    check(
+      "change_items_target",
+      sql`(${t.field} = 'quantity' AND ${t.bomLineId} IS NOT NULL) OR (${t.field} <> 'quantity' AND ${t.partId} IS NOT NULL)`,
+    ),
+    check("change_items_new_nonneg", sql`${t.newValue} >= 0`),
+  ],
+);
+
+// Row-level history for parts and BOM lines, written by triggers.
+export const auditLog = pgTable(
+  "audit_log",
+  {
+    id: bigserial("id", { mode: "number" }).primaryKey(),
+    tableName: text("table_name").notNull(),
+    rowId: uuid("row_id").notNull(),
+    action: text("action").notNull(),
+    before: jsonb("before"),
+    after: jsonb("after"),
+    changedBy: text("changed_by"),
+    at: timestamp("at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("audit_log_row_idx").on(t.rowId, t.at)],
+);
