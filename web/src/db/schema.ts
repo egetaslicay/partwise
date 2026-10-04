@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { bigserial, check, index, integer, jsonb, numeric, pgEnum, pgTable, text, timestamp, unique, uuid } from "drizzle-orm/pg-core";
+import { bigserial, check, index, integer, jsonb, numeric, pgEnum, pgSequence, pgTable, text, timestamp, unique, uuid } from "drizzle-orm/pg-core";
 
 export const partKind = pgEnum("part_kind", ["assembly", "part"]);
 
@@ -58,6 +58,8 @@ export const bomLines = pgTable(
 
 export const changeStatus = pgEnum("change_status", ["draft", "submitted", "approved", "rejected", "applied"]);
 export const changeField = pgEnum("change_field", ["mass_kg", "unit_cost", "quantity"]);
+
+export const changeRequestSeq = pgSequence("change_request_seq", { startWith: 1 });
 
 // Engineering change request: a proposed set of edits that gets reviewed,
 // impact-checked against every affected top-level assembly, then applied.
