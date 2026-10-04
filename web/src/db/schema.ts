@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { check, index, numeric, pgEnum, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { bigserial, check, index, integer, jsonb, numeric, pgEnum, pgTable, text, timestamp, unique, uuid } from "drizzle-orm/pg-core";
 
 export const partKind = pgEnum("part_kind", ["assembly", "part"]);
 
@@ -34,5 +34,24 @@ export const parts = pgTable(
     index("parts_program_idx").on(t.programId),
     check("parts_mass_nonneg", sql`${t.massKg} IS NULL OR ${t.massKg} >= 0`),
     check("parts_cost_nonneg", sql`${t.unitCost} IS NULL OR ${t.unitCost} >= 0`),
+  ],
+);
+
+// One row per parent -> child usage. Quantity is per one parent.
+// Cycles (A contains B contains A) are blocked by a trigger, see drizzle/0002.
+export const bomLines = pgTable(
+  "bom_lines",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    parentId: uuid("parent_id").notNull().references(() => parts.id, { onDelete: "cascade" }),
+    childId: uuid("child_id").notNull().references(() => parts.id, { onDelete: "restrict" }),
+    quantity: numeric("quantity", { precision: 10, scale: 3 }).notNull(),
+    findNumber: integer("find_number"),
+  },
+  (t) => [
+    unique("bom_lines_parent_child_uq").on(t.parentId, t.childId),
+    index("bom_lines_child_idx").on(t.childId),
+    check("bom_lines_qty_positive", sql`${t.quantity} > 0`),
+    check("bom_lines_no_self", sql`${t.parentId} <> ${t.childId}`),
   ],
 );
