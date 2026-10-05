@@ -29,6 +29,13 @@
       "when": 1796808415474,
       "tag": "0003_where_used_views",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796808430406,
+      "tag": "0004_bom_cycle_guard",
+      "breakpoints": true
     }
   ]
 }
