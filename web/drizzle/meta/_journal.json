@@ -22,6 +22,13 @@
       "when": 1796808414412,
       "tag": "0002_assembly_rollup",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796808415474,
+      "tag": "0003_where_used_views",
+      "breakpoints": true
     }
   ]
 }
