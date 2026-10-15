@@ -12,20 +12,20 @@ import (
 type tokenKind int
 
 const (
-	tEOF tokenKind = iota
-	tKeyword   // PRODUCT, HEADER, DATA, ENDSEC ...
-	tRef       // #123
-	tString    // 'text'
-	tNumber    // 12, -1.5E-3
-	tEnum      // .T., .UNSPECIFIED.
-	tLParen    // (
-	tRParen    // )
-	tComma     // ,
-	tSemi      // ;
-	tEquals    // =
-	tDollar    // $ (omitted)
-	tStar      // * (derived)
-	tMagic     // ISO-10303-21 / END-ISO-10303-21
+	tEOF     tokenKind = iota
+	tKeyword           // PRODUCT, HEADER, DATA, ENDSEC ...
+	tRef               // #123
+	tString            // 'text'
+	tNumber            // 12, -1.5E-3
+	tEnum              // .T., .UNSPECIFIED.
+	tLParen            // (
+	tRParen            // )
+	tComma             // ,
+	tSemi              // ;
+	tEquals            // =
+	tDollar            // $ (omitted)
+	tStar              // * (derived)
+	tMagic             // ISO-10303-21 / END-ISO-10303-21
 )
 
 type token struct {
@@ -122,7 +122,7 @@ func (l *lexer) next() (token, error) {
 	return token{}, l.errorf("unexpected character %q", c)
 }
 
-// lexString reads a STEP string. Quotes are doubled ('') and \X2\...\X0\
+// lexString reads a STEP string. Quotes are doubled (”) and \X2\...\X0\
 // carries UTF-16 hex, which CAD tools use for non-ASCII part names.
 func (l *lexer) lexString() (token, error) {
 	l.pos++ // opening quote
