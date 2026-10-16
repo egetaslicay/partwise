@@ -1,0 +1,35 @@
+ISO-10303-21;
+HEADER;
+FILE_DESCRIPTION(('SolidWorks 2024 assembly'),'2;1');
+FILE_NAME('C1-3100 front suspension.STEP','2026-11-30T10:12:44',('e.taslicay'),(''),'SwSTEP 2.0','SolidWorks 2024','');
+FILE_SCHEMA(('AUTOMOTIVE_DESIGN { 1 0 10303 214 1 1 1 1 }'));
+ENDSEC;
+DATA;
+/* products */
+#10=PRODUCT('C1-3100','Front suspension LH','',(#1));
+#11=PRODUCT('C1-3110','Lower control arm','forged 6061-T6',(#1));
+#12=PRODUCT('C1-3120','Knuckle','',(#1));
+#13=PRODUCT('C1-3130','Ball joint','',(#1));
+#14=PRODUCT('C1-3190','M12 flange bolt','',(#1));
+#1=PRODUCT_CONTEXT('',#2,'mechanical');
+#2=APPLICATION_CONTEXT('automotive design');
+#20=PRODUCT_DEFINITION_FORMATION_WITH_SPECIFIED_SOURCE('A','',#10,.NOT_KNOWN.);
+#21=PRODUCT_DEFINITION_FORMATION('A','',#11);
+#22=PRODUCT_DEFINITION_FORMATION('B','',#12);
+#23=PRODUCT_DEFINITION_FORMATION('A','',#13);
+#24=PRODUCT_DEFINITION_FORMATION('A','',#14);
+#30=PRODUCT_DEFINITION('design','',#20,#3);
+#31=PRODUCT_DEFINITION('design','',#21,#3);
+#32=PRODUCT_DEFINITION('design','',#22,#3);
+#33=PRODUCT_DEFINITION('design','',#23,#3);
+#34=PRODUCT_DEFINITION('design','',#24,#3);
+#3=PRODUCT_DEFINITION_CONTEXT('part definition',#2,'design');
+/* structure: arm and knuckle in the corner, ball joint in the arm, bolts everywhere */
+#40=NEXT_ASSEMBLY_USAGE_OCCURRENCE('1','LCA-1','',#30,#31,$);
+#41=NEXT_ASSEMBLY_USAGE_OCCURRENCE('2','KNU-1','',#30,#32,$);
+#42=NEXT_ASSEMBLY_USAGE_OCCURRENCE('3','BJ-1','',#31,#33,$);
+#43=NEXT_ASSEMBLY_USAGE_OCCURRENCE('4','BOLT-1','',#30,#34,$);
+#44=NEXT_ASSEMBLY_USAGE_OCCURRENCE('5','BOLT-2','',#30,#34,$);
+#45=NEXT_ASSEMBLY_USAGE_OCCURRENCE('6','BOLT-3','',#31,#34,$);
+ENDSEC;
+END-ISO-10303-21;
