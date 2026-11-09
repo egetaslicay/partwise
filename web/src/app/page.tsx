@@ -1,69 +1,84 @@
-import Image from "next/image";
-import styles from "./page.module.css";
+import Link from "next/link";
+import { connection } from "next/server";
+import { kg, usd } from "@/lib/format";
+import { listPrograms } from "@/server/bom";
+import { listChangeRequests } from "@/server/changes";
 
-export default function Home() {
+export default async function Home() {
+  await connection();
+  const [programs, recent] = await Promise.all([listPrograms(), listChangeRequests()]);
   return (
-    <div className={styles.page}>
-      <main className={styles.main}>
-        <Image
-          className={styles.logo}
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className={styles.intro}>
-          <h1>
-            To get started, edit the{" "}
-            <code className={styles.code}>page.tsx</code> file.
-          </h1>
-          <p>
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <>
+      <div className="header">
+        <div>
+          <h1>Programs</h1>
+          <div className="muted">Rolled-up mass and cost per top-level assembly, computed in Postgres.</div>
         </div>
-        <div className={styles.ctas}>
-          <a
-            className={styles.primary}
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className={styles.logo}
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className={styles.secondary}
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+      </div>
+      <div className="grid">
+        {programs.map((p) => (
+          <div className="card" key={p.id}>
+            <div style={{ display: "flex", justifyContent: "space-between" }}>
+              <div>
+                <span className="mono muted">{p.code}</span>
+                <div style={{ fontWeight: 600, fontSize: 16 }}>{p.name}</div>
+              </div>
+              <Link className="btn small" href={`/changes/new?program=${p.id}`}>
+                New ECR
+              </Link>
+            </div>
+            {p.topLevel.map((t) => (
+              <Link key={t.id} href={`/assemblies/${t.id}`} style={{ display: "block", marginTop: 12 }}>
+                <div className="mono">
+                  {t.partNumber} <span className="muted">rev {t.revision}</span>
+                </div>
+                <div className="stats">
+                  <div className="stat">
+                    <div className="v">{kg(t.totalMassKg)}</div>
+                    <div className="k">mass</div>
+                  </div>
+                  <div className="stat">
+                    <div className="v">{usd(t.totalCost)}</div>
+                    <div className="k">cost</div>
+                  </div>
+                  <div className="stat">
+                    <div className="v">{t.partCount.toLocaleString()}</div>
+                    <div className="k">parts · {t.uniqueParts} unique</div>
+                  </div>
+                  <div className="stat">
+                    <div className={t.missingMass ? "v warn" : "v"}>{t.missingMass}</div>
+                    <div className="k">missing mass</div>
+                  </div>
+                </div>
+              </Link>
+            ))}
+            <div className="muted" style={{ marginTop: 12, fontSize: 12 }}>
+              {p.openChanges} open change request{p.openChanges === 1 ? "" : "s"}
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <h2>Recent change requests</h2>
+      <div className="card" style={{ padding: 0 }}>
+        <table>
+          <tbody>
+            {recent.slice(0, 8).map((c) => (
+              <tr key={c.id}>
+                <td className="mono">
+                  <Link href={`/changes/${c.id}`}>{c.number}</Link>
+                </td>
+                <td>{c.title}</td>
+                <td className="muted mono">{c.programCode}</td>
+                <td>
+                  <span className={`badge ${c.status}`}>{c.status}</span>
+                </td>
+                <td className="muted">{c.requestedBy}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </>
   );
 }
