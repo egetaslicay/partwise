@@ -1,4 +1,4 @@
-import type { NextRequest } from "next/server";
+import { connection, type NextRequest } from "next/server";
 import { z } from "zod";
 import { createChangeRequest as schema, uuid } from "@/lib/validation";
 import { createChangeRequest, listChangeRequests } from "@/server/changes";
@@ -10,6 +10,7 @@ const filter = z.object({
 });
 
 export const GET = handle(async (req: NextRequest) => {
+  await connection();
   return Response.json(await listChangeRequests(filter.parse(Object.fromEntries(req.nextUrl.searchParams))));
 });
 

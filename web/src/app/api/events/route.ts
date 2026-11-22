@@ -1,8 +1,6 @@
 import type { NextRequest } from "next/server";
 import { bus } from "@/server/events";
 
-export const dynamic = "force-dynamic";
-
 // Server-sent events: every change request status change, straight from
 // pg_notify. The browser's EventSource reconnects on its own.
 export async function GET(req: NextRequest) {
