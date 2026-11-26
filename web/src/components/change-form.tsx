@@ -113,6 +113,14 @@ export function ChangeForm({ programId, topLevelId }: { programId: string; topLe
           </table>
         </div>
         <PartSearch programId={programId} />
+        {ready.length > 0 && d.preview.rows.length > 0 && (
+          <>
+            <h2>Impact on top-level assemblies</h2>
+            <div className="card" style={{ padding: 0, opacity: d.preview.status === "loading" ? 0.6 : 1 }}>
+              <ImpactTable rows={d.preview.rows} />
+            </div>
+          </>
+        )}
       </div>
 
       <div className="card side">
@@ -131,8 +139,8 @@ export function ChangeForm({ programId, topLevelId }: { programId: string; topLe
                 <div className="k">total cost</div>
               </div>
             </div>
-            <div style={{ marginTop: 12, overflowX: "auto" }}>
-              <ImpactTable rows={d.preview.rows} />
+            <div className="muted" style={{ fontSize: 12, marginTop: 8 }}>
+              across {d.preview.rows.length} top-level assembl{d.preview.rows.length === 1 ? "y" : "ies"}
             </div>
           </>
         )}
