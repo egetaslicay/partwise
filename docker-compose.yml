@@ -12,5 +12,29 @@ services:
       interval: 3s
       retries: 20
 
+  migrate:
+    build: { context: ./web, target: migrate }
+    environment:
+      DATABASE_URL: postgres://partwise:partwise@postgres:5432/partwise
+      SEED: ${SEED:-0}
+    # SEED=1 docker compose up loads the demo programs after migrating
+    command: ["sh", "-c", "npx tsx scripts/migrate.ts && if [ \"$$SEED\" = 1 ]; then npx tsx scripts/seed.ts; fi"]
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  cad-ingest:
+    build: ./services/cad-ingest
+    ports: ["8090:8090"]
+
+  web:
+    build: { context: ./web, target: runtime }
+    environment:
+      DATABASE_URL: postgres://partwise:partwise@postgres:5432/partwise
+      CAD_INGEST_URL: http://cad-ingest:8090
+    ports: ["3000:3000"]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      cad-ingest: { condition: service_started }
+
 volumes:
   pgdata:
