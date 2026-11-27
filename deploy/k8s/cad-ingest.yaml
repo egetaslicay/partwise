@@ -1,0 +1,39 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cad-ingest
+  namespace: partwise
+spec:
+  replicas: 2
+  selector:
+    matchLabels: { app: cad-ingest }
+  template:
+    metadata:
+      labels: { app: cad-ingest }
+    spec:
+      containers:
+        - name: cad-ingest
+          image: ghcr.io/egetaslicay/partwise-cad-ingest:latest
+          ports: [{ containerPort: 8090 }]
+          readinessProbe:
+            httpGet: { path: /healthz, port: 8090 }
+          livenessProbe:
+            httpGet: { path: /healthz, port: 8090 }
+            periodSeconds: 20
+          resources:
+            requests: { cpu: 100m, memory: 64Mi }
+            # big STEP files are parsed in memory
+            limits: { cpu: "1", memory: 512Mi }
+          securityContext:
+            runAsNonRoot: true
+            readOnlyRootFilesystem: true
+            allowPrivilegeEscalation: false
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: cad-ingest
+  namespace: partwise
+spec:
+  selector: { app: cad-ingest }
+  ports: [{ port: 8090, targetPort: 8090 }]
