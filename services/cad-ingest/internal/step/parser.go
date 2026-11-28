@@ -2,6 +2,7 @@ package step
 
 import (
 	"fmt"
+	"slices"
 	"strconv"
 	"strings"
 )
@@ -55,20 +56,24 @@ type Header struct {
 type File struct {
 	Header   Header
 	Entities map[int]*Entity
+	byType   map[string][]*Entity
 }
 
-// ByType returns entities of the given type (complex instances included).
+// ByType returns entities of the given type (complex instances included),
+// ordered by id. The index is built on first use.
 func (f *File) ByType(typ string) []*Entity {
-	var out []*Entity
-	for _, e := range f.Entities {
-		for _, p := range e.Parts {
-			if p.Type == typ {
-				out = append(out, e)
-				break
+	if f.byType == nil {
+		f.byType = map[string][]*Entity{}
+		for _, e := range f.Entities {
+			for _, p := range e.Parts {
+				f.byType[p.Type] = append(f.byType[p.Type], e)
 			}
 		}
+		for _, list := range f.byType {
+			slices.SortFunc(list, func(a, b *Entity) int { return a.ID - b.ID })
+		}
 	}
-	return out
+	return f.byType[typ]
 }
 
 type parser struct {
