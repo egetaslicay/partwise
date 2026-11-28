@@ -69,16 +69,18 @@ func (l *lexer) skipSpaceAndComments() {
 	}
 }
 
+// single maps one-byte punctuation to its token kind; zero means "not one".
+var single = [256]tokenKind{'(': tLParen, ')': tRParen, ',': tComma, ';': tSemi, '=': tEquals, '$': tDollar, '*': tStar}
+
 func (l *lexer) next() (token, error) {
 	l.skipSpaceAndComments()
 	if l.pos >= len(l.src) {
 		return token{kind: tEOF, line: l.line}, nil
 	}
 	start, c := l.pos, l.src[l.pos]
-	single := map[byte]tokenKind{'(': tLParen, ')': tRParen, ',': tComma, ';': tSemi, '=': tEquals, '$': tDollar, '*': tStar}
-	if k, ok := single[c]; ok {
+	if k := single[c]; k != 0 {
 		l.pos++
-		return token{kind: k, text: string(c), line: l.line}, nil
+		return token{kind: k, text: l.src[start:l.pos], line: l.line}, nil
 	}
 	switch {
 	case c == '#':
