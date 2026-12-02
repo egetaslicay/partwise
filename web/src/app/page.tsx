@@ -18,7 +18,7 @@ export default async function Home() {
       <div className="grid">
         {programs.map((p) => (
           <div className="card" key={p.id}>
-            <div style={{ display: "flex", justifyContent: "space-between" }}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
               <div>
                 <span className="mono muted">{p.code}</span>
                 <div style={{ fontWeight: 600, fontSize: 16 }}>{p.name}</div>
