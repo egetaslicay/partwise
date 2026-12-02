@@ -10,6 +10,7 @@ async function main() {
   try {
     await client.query("BEGIN");
     await client.query("TRUNCATE programs, parts, bom_lines, change_requests, change_items, audit_log RESTART IDENTITY CASCADE");
+    await client.query("ALTER SEQUENCE change_request_seq RESTART");
     const ids = await loadPrograms(client, programsSeed);
     await seedChanges(client, ids);
     await client.query("COMMIT");
