@@ -51,6 +51,8 @@ jobs:
       - uses: actions/setup-go@v5
         with:
           go-version-file: services/cad-ingest/go.mod
+          # stdlib only, so there is no go.sum to key a cache on
+          cache: false
       - name: gofmt
         run: test -z "$(gofmt -l .)" || (gofmt -l . && exit 1)
       - run: go vet ./...
